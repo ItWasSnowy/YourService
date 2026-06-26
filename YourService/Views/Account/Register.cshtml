@@ -1,0 +1,87 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Регистрация"; Layout = "_Layout"; }
+
+<div class="auth-layout">
+    <section class="auth-hero">
+        <div>
+            <span class="app-eyebrow text-white"><i class="bi bi-sparkles"></i> onboarding</span>
+            <h1>Регистрация без лишних шагов.</h1>
+            <p>Создайте клиентский аккаунт и сразу отправляйте заявки в сервисный центр из современного личного кабинета.</p>
+
+            <div class="auth-highlights">
+                <div class="auth-highlight">
+                    <strong>Удобная подача заявок</strong>
+                    <div>После регистрации вы сможете отправлять обращения прямо руководителю без звонков и переписки.</div>
+                </div>
+                <div class="auth-highlight">
+                    <strong>Прозрачный ремонт</strong>
+                    <div>Отслеживайте статусы, мастера и стоимость работ по каждому заказу.</div>
+                </div>
+                <div class="auth-highlight">
+                    <strong>Единый интерфейс</strong>
+                    <div>Система построена так, чтобы всё нужное было в одной рабочей зоне без перегруза.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="aside-note text-dark bg-white border-0">
+            <h3>Что понадобится</h3>
+            <ul>
+                <li>ФИО для оформления заказов</li>
+                <li>Актуальный email для входа</li>
+                <li>Телефон для связи по ремонту</li>
+                <li>Пароль не короче 6 символов</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="auth-card">
+        <div class="auth-card-header">
+            <h2>Регистрация клиента</h2>
+            <p>Заполните данные, и аккаунт будет создан сразу после отправки формы.</p>
+        </div>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="app-alert app-alert-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label fw-semibold"></label>
+                <input asp-for="FullName" class="form-control" placeholder="Иванов Иван Иванович" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="example@mail.ru" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label fw-semibold"></label>
+                <input asp-for="Phone" class="form-control" placeholder="+7 (900) 000-00-00" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <input asp-for="Password" class="form-control" placeholder="Не менее 6 символов" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                <input asp-for="ConfirmPassword" class="form-control" placeholder="Повторите пароль" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-4">
+                <i class="bi bi-person-check me-1"></i>Зарегистрироваться
+            </button>
+        </form>
+
+        <div class="text-muted small">
+            Уже есть аккаунт?
+            <a asp-controller="Account" asp-action="Login" class="fw-semibold text-decoration-none">Войти</a>
+        </div>
+    </section>
+</div>

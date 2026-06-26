@@ -1,0 +1,115 @@
+@model List<RepairOrder>
+@{
+    ViewData["Title"] = "Все заказы";
+    Layout = "_Layout";
+    string StatusName(RepairStatus s) => StatusHelper.GetDisplayName(s);
+    string StatusClass(RepairStatus s) => StatusHelper.GetBadgeClass(s);
+    var statuses = Enum.GetValues(typeof(RepairStatus)).Cast<RepairStatus>().ToList();
+    var unassignedCount = Model.Count(o => !o.MasterId.HasValue);
+    var activeCount = Model.Count(o => o.Status != RepairStatus.Completed && o.Status != RepairStatus.Issued);
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-kanban me-2 text-danger"></i>Канбан заказов</h1>
+        <div class="page-subtitle">Полноэкранная доска помогает быстро видеть новые заявки, загрузку мастеров и узкие места по статусам.</div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-controller="Manager" asp-action="ExportOrdersReport" class="btn btn-outline-secondary">
+            <i class="bi bi-file-earmark-excel me-1"></i>Экспорт в Excel
+        </a>
+        <a asp-controller="Manager" asp-action="CreateOrder" class="btn btn-danger">
+            <i class="bi bi-plus-circle me-1"></i>Создать заказ
+        </a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Всего заказов</div>
+        <div class="stat-value">@Model.Count</div>
+        <div class="stat-hint">Все обращения в системе</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Активные</div>
+        <div class="stat-value">@activeCount</div>
+        <div class="stat-hint">Кроме завершённых и выданных</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Без мастера</div>
+        <div class="stat-value">@unassignedCount</div>
+        <div class="stat-hint">Требуют внимания руководителя</div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card surface-card">
+        <div class="empty-state-panel">
+            <i class="bi bi-kanban"></i>
+            <h3 class="section-title mb-2">Канбан пока пуст</h3>
+            <p class="mb-3">Создайте первый заказ или дождитесь новой клиентской заявки.</p>
+            <a asp-controller="Manager" asp-action="CreateOrder" class="btn btn-danger">
+                <i class="bi bi-plus-circle me-1"></i>Создать заказ
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="kanban-shell">
+        <div class="kanban-row">
+        @foreach (var status in statuses)
+        {
+            var columnOrders = Model.Where(o => o.Status == status).OrderByDescending(o => o.UpdatedAt).ToList();
+            <div class="kanban-column">
+                <div class="kanban-column-header">
+                    <span class="fw-semibold">@StatusName(status)</span>
+                    <span class="badge @StatusClass(status)">@columnOrders.Count</span>
+                </div>
+                <div class="kanban-stack">
+                        @if (!columnOrders.Any())
+                        {
+                            <div class="empty-state-panel py-4">
+                                <i class="bi bi-dash-circle"></i>
+                                <p class="mb-0 small">Нет заказов</p>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var order in columnOrders)
+                            {
+                                <div class="kanban-card">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div class="fw-bold">#@order.Id</div>
+                                            <span class="badge @StatusClass(order.Status)">@StatusName(order.Status)</span>
+                                        </div>
+                                        <div class="kanban-card-title">@order.DeviceModel</div>
+                                        <div class="kanban-meta mb-3">
+                                            <span>S/N: @order.DeviceSerial</span>
+                                            <span>Клиент: @order.Client.User.FullName</span>
+                                        </div>
+                                        <div class="small mb-2">
+                                            <span class="text-muted">Мастер:</span>
+                                            @if (order.Master != null)
+                                            {
+                                                <span>@order.Master.User.FullName</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">не назначен</span>
+                                            }
+                                        </div>
+                                        <div class="small text-muted mb-3">Обновлён: @order.UpdatedAt.ToString("dd.MM.yyyy HH:mm")</div>
+                                        <a asp-controller="Manager" asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-danger w-100">
+                                            <i class="bi bi-folder2-open me-1"></i>Открыть
+                                        </a>
+                                </div>
+                            }
+                        }
+                </div>
+            </div>
+        }
+        </div>
+    </div>
+}

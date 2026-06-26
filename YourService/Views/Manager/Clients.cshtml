@@ -1,0 +1,81 @@
+@model List<ClientViewModel>
+@{
+    ViewData["Title"] = "Клиенты";
+    Layout = "_Layout";
+    var activeClients = Model.Count(c => c.OrderCount > 0);
+    var averageOrders = Model.Any() ? Model.Average(c => c.OrderCount) : 0;
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-people me-2 text-danger"></i>Клиентская база</h1>
+        <div class="page-subtitle">Быстрый обзор клиентов, контактов и активности по заявкам.</div>
+    </div>
+    <span class="app-meta-chip"><i class="bi bi-person-lines-fill"></i>@Model.Count клиентов</span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Всего клиентов</div>
+        <div class="stat-value">@Model.Count</div>
+        <div class="stat-hint">Зарегистрированные пользователи с ролью клиента</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Активные</div>
+        <div class="stat-value">@activeClients</div>
+        <div class="stat-hint">Клиенты хотя бы с одним заказом</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Среднее заказов</div>
+        <div class="stat-value">@averageOrders.ToString("0.0")</div>
+        <div class="stat-hint">Средняя нагрузка на клиента</div>
+    </div>
+</div>
+
+<div class="card surface-card table-shell">
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+            <div class="section-title">Реестр клиентов</div>
+            <div class="text-muted small">Контакты и число заказов для быстрого распределения новых обращений.</div>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <div class="empty-state-panel">
+                <i class="bi bi-people"></i>
+                <p class="mb-0">Клиенты пока не зарегистрированы</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:60px">#</th>
+                            <th>ФИО</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th class="text-center" style="width:130px">Заказов</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model)
+                        {
+                            <tr>
+                                <td class="text-muted small">@c.ClientId</td>
+                                <td class="fw-semibold">@c.FullName</td>
+                                <td class="text-muted">@c.Email</td>
+                                <td>@c.Phone</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary">@c.OrderCount</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

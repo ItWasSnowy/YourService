@@ -1,0 +1,73 @@
+@model CreateOrderViewModel
+@{
+    ViewData["Title"] = "Новая заявка";
+    Layout = "_Layout";
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-plus-circle me-2 text-primary"></i>Новая заявка на ремонт</h1>
+        <div class="page-subtitle">Оформите обращение один раз — дальше руководитель назначит мастера и запустит работу по заказу.</div>
+    </div>
+    <a asp-controller="Client" asp-action="Orders" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>К моим заказам
+    </a>
+</div>
+
+<div class="form-layout">
+    <div class="card form-panel surface-card">
+        <div class="card-header">
+            <div class="section-title"><i class="bi bi-send-plus me-2 text-primary"></i>Отправка заявки руководителю</div>
+        </div>
+        <div class="card-body">
+            <form asp-action="CreateOrder" method="post">
+                <input asp-for="ClientId" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="app-alert app-alert-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="DeviceModel" class="form-label fw-semibold"></label>
+                    <input asp-for="DeviceModel" class="form-control" placeholder="Например: iPhone 13 Pro, MacBook Air M1, Samsung Galaxy S23" />
+                    <span asp-validation-for="DeviceModel" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DeviceSerial" class="form-label fw-semibold"></label>
+                    <input asp-for="DeviceSerial" class="form-control" placeholder="Серийный номер, IMEI или другой идентификатор" />
+                    <span asp-validation-for="DeviceSerial" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ProblemDescription" class="form-label fw-semibold"></label>
+                    <textarea asp-for="ProblemDescription" class="form-control" rows="4" placeholder="Опишите неисправность подробно: когда появилась проблема, что уже проверяли, как именно проявляется поломка"></textarea>
+                    <span asp-validation-for="ProblemDescription" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-send-check me-1"></i>Отправить заявку
+                    </button>
+                    <a asp-controller="Client" asp-action="Orders" class="btn btn-outline-secondary px-4">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="form-aside">
+        <div class="aside-note">
+            <h3>Что произойдёт дальше</h3>
+            <ul>
+                <li>Заявка попадёт руководителю в колонку новых заказов</li>
+                <li>Руководитель назначит подходящего мастера</li>
+                <li>Вы сможете отслеживать статус и историю работ</li>
+            </ul>
+        </div>
+        <div class="aside-note">
+            <h3>Как оформить обращение лучше</h3>
+            <ul>
+                <li>Укажите точную модель устройства</li>
+                <li>Добавьте серийный номер или IMEI</li>
+                <li>Опишите симптомы и когда они проявляются</li>
+            </ul>
+        </div>
+    </div>
+</div>

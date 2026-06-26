@@ -1,0 +1,181 @@
+@model RepairOrder
+@{
+    ViewData["Title"] = "Заказ #" + Model.Id;
+    Layout = "_Layout";
+    string StatusName(RepairStatus s) => StatusHelper.GetDisplayName(s);
+    string StatusClass(RepairStatus s) => StatusHelper.GetBadgeClass(s);
+    decimal total = Model.WorkEntries.Sum(w => w.Price);
+    var workModel = ViewBag.WorkModel as WorkEntryViewModel ?? new WorkEntryViewModel { RepairOrderId = Model.Id };
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-file-earmark-text me-2 text-warning"></i>Заказ #@Model.Id</h1>
+        <div class="page-subtitle">Карточка заказа для мастера: клиент, статус, история работ и быстрые действия в одном экране.</div>
+    </div>
+    <a asp-controller="Master" asp-action="Orders" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Назад к заказам
+    </a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Текущий статус</div>
+        <div class="stat-value" style="font-size:1.2rem;"><span class="badge @StatusClass(Model.Status) fs-6">@StatusName(Model.Status)</span></div>
+        <div class="stat-hint">Обновляйте этап ремонта по мере выполнения работ</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Клиент</div>
+        <div class="stat-value" style="font-size:1.2rem;">@Model.Client.User.FullName</div>
+        <div class="stat-hint">Заказ закреплён за вами</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Сумма работ</div>
+        <div class="stat-value">@total.ToString("N0") ₽</div>
+        <div class="stat-hint">По уже добавленным позициям</div>
+    </div>
+</div>
+
+<div class="detail-grid mb-4">
+    <div class="card detail-card surface-card">
+        <div class="card-header">
+            <div class="section-title"><i class="bi bi-phone me-2 text-primary"></i>Устройство и клиент</div>
+        </div>
+        <div class="card-body">
+            <dl class="info-list">
+                <div class="info-list-row">
+                    <dt>Клиент</dt>
+                    <dd>@Model.Client.User.FullName</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Модель</dt>
+                    <dd>@Model.DeviceModel</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Серийный №</dt>
+                    <dd><code>@Model.DeviceSerial</code></dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Проблема</dt>
+                    <dd>@Model.ProblemDescription</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Принят</dt>
+                    <dd>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card detail-card surface-card">
+        <div class="card-header">
+            <div class="section-title"><i class="bi bi-arrow-repeat me-2 text-warning"></i>Изменить статус</div>
+        </div>
+        <div class="card-body">
+            <p class="mb-3">
+                Текущий статус:
+                <span class="badge @StatusClass(Model.Status) ms-1">@StatusName(Model.Status)</span>
+            </p>
+            <form asp-controller="Master" asp-action="ChangeStatus" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Новый статус</label>
+                    <select name="status" class="form-select">
+                        @foreach (RepairStatus s in Enum.GetValues(typeof(RepairStatus)))
+                        {
+                            if (s == Model.Status)
+                            {
+                                <option value="@((int)s)" selected>@StatusName(s)</option>
+                            }
+                            else
+                            {
+                                <option value="@((int)s)">@StatusName(s)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-warning w-100">
+                    <i class="bi bi-check2 me-1"></i>Обновить статус
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card surface-card table-shell mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-tools me-2"></i>Выполненные работы</span>
+        @if (Model.WorkEntries.Any())
+        {
+            <span class="app-meta-chip"><i class="bi bi-cash-stack"></i>Итого: @total.ToString("N0") ₽</span>
+        }
+    </div>
+    <div class="card-body">
+        @if (!Model.WorkEntries.Any())
+        {
+            <div class="empty-state-panel py-4">
+                <i class="bi bi-tools"></i>
+                <p class="mb-0 small">Работы ещё не добавлены</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Описание</th>
+                            <th style="width:150px">Стоимость</th>
+                            <th style="width:140px">Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var w in Model.WorkEntries)
+                        {
+                            <tr>
+                                <td>@w.Description</td>
+                                <td class="fw-semibold text-success">@w.Price.ToString("N0") ₽</td>
+                                <td class="text-muted small">@w.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td class="fw-semibold">Итого</td>
+                            <td class="fw-bold text-success fs-6">@total.ToString("N0") ₽</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="card form-panel surface-card">
+    <div class="card-header">
+        <div class="section-title"><i class="bi bi-plus-circle me-2 text-dark"></i>Добавить выполненную работу</div>
+    </div>
+    <div class="card-body">
+        <form asp-controller="Master" asp-action="AddWork" method="post">
+            <input type="hidden" asp-for="@workModel.RepairOrderId" name="RepairOrderId" value="@Model.Id" />
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label fw-semibold small">Описание работы</label>
+                    <input type="text" name="Description" class="form-control"
+                           placeholder="Например: Замена дисплея" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold small">Стоимость (руб.)</label>
+                    <input type="number" name="Price" class="form-control"
+                           placeholder="0" min="0" step="0.01" required />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="bi bi-plus me-1"></i>Добавить
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

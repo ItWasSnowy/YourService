@@ -1,0 +1,182 @@
+@model RepairOrder
+@{
+    ViewData["Title"] = "Заказ #" + Model.Id;
+    Layout = "_Layout";
+    string StatusName(RepairStatus s) => StatusHelper.GetDisplayName(s);
+    string StatusClass(RepairStatus s) => StatusHelper.GetBadgeClass(s);
+    decimal total = Model.WorkEntries.Sum(w => w.Price);
+    var masters = ViewBag.Masters as List<YourService.Models.Master> ?? new List<YourService.Models.Master>();
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-file-earmark-text me-2 text-danger"></i>Заказ #@Model.Id</h1>
+        <div class="page-subtitle">Управляйте назначением мастера, отслеживайте статус и контролируйте состав работ по заказу.</div>
+    </div>
+    <a asp-controller="Manager" asp-action="Orders" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Назад к заказам
+    </a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Статус</div>
+        <div class="stat-value" style="font-size:1.2rem;"><span class="badge @StatusClass(Model.Status) fs-6">@StatusName(Model.Status)</span></div>
+        <div class="stat-hint">Текущий этап выполнения заказа</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Мастер</div>
+        <div class="stat-value" style="font-size:1.2rem;">@(Model.Master?.User.FullName ?? "Не назначен")</div>
+        <div class="stat-hint">Ответственный исполнитель</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Стоимость работ</div>
+        <div class="stat-value">@total.ToString("N0") ₽</div>
+        <div class="stat-hint">Текущая сумма по внесённым работам</div>
+    </div>
+</div>
+
+<div class="detail-grid mb-4">
+    <div class="card detail-card surface-card">
+        <div class="card-header">
+            <div class="section-title"><i class="bi bi-phone me-2 text-primary"></i>Устройство и клиент</div>
+        </div>
+        <div class="card-body">
+            <dl class="info-list">
+                <div class="info-list-row">
+                    <dt>Клиент</dt>
+                    <dd>@Model.Client.User.FullName</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Email клиента</dt>
+                    <dd>@Model.Client.User.Email</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Телефон</dt>
+                    <dd>@Model.Client.Phone</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Модель</dt>
+                    <dd>@Model.DeviceModel</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Серийный №</dt>
+                    <dd><code>@Model.DeviceSerial</code></dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Проблема</dt>
+                    <dd>@Model.ProblemDescription</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="card detail-card surface-card">
+        <div class="card-header">
+            <div class="section-title"><i class="bi bi-person-gear me-2 text-danger"></i>Назначение мастера</div>
+        </div>
+        <div class="card-body">
+            <dl class="info-list mb-3">
+                <div class="info-list-row">
+                    <dt>Статус</dt>
+                    <dd><span class="badge @StatusClass(Model.Status)">@StatusName(Model.Status)</span></dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Создан</dt>
+                    <dd>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Обновлён</dt>
+                    <dd>@Model.UpdatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+                </div>
+                <div class="info-list-row">
+                    <dt>Текущий мастер</dt>
+                    <dd>
+                        @if (Model.Master != null)
+                        {
+                            <span class="fw-semibold">@Model.Master.User.FullName</span>
+                            <div class="text-muted small">@Model.Master.Specialization</div>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Не назначен</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+            <form asp-controller="Manager" asp-action="AssignMaster" method="post">
+                <input type="hidden" name="orderId" value="@Model.Id" />
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Назначить мастера</label>
+                    <select name="masterId" class="form-select">
+                        <option value="">— Без мастера —</option>
+                        @foreach (var m in masters)
+                        {
+                            if (Model.MasterId == m.Id)
+                            {
+                                <option value="@m.Id" selected>@m.User.FullName (@m.Specialization)</option>
+                            }
+                            else
+                            {
+                                <option value="@m.Id">@m.User.FullName (@m.Specialization)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-danger w-100">
+                    <i class="bi bi-person-check me-1"></i>Сохранить назначение
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="card surface-card table-shell">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span><i class="bi bi-tools me-2"></i>Выполненные работы</span>
+        @if (Model.WorkEntries.Any())
+        {
+            <span class="app-meta-chip"><i class="bi bi-cash-stack"></i>Итого: @total.ToString("N0") ₽</span>
+        }
+    </div>
+    <div class="card-body">
+        @if (!Model.WorkEntries.Any())
+        {
+            <div class="empty-state-panel py-4">
+                <i class="bi bi-tools"></i>
+                <p class="mb-0">Работы ещё не добавлены мастером</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Описание</th>
+                            <th style="width:150px">Стоимость</th>
+                            <th style="width:140px">Дата</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var w in Model.WorkEntries)
+                        {
+                            <tr>
+                                <td>@w.Description</td>
+                                <td class="fw-semibold text-success">@w.Price.ToString("N0") ₽</td>
+                                <td class="text-muted small">@w.CreatedAt.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td class="fw-semibold">Итого</td>
+                            <td class="fw-bold text-success fs-6">@total.ToString("N0") ₽</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,97 @@
+@model List<RepairOrder>
+@{
+    ViewData["Title"] = "Назначенные заказы";
+    Layout = "_Layout";
+    string StatusName(RepairStatus s) => StatusHelper.GetDisplayName(s);
+    string StatusClass(RepairStatus s) => StatusHelper.GetBadgeClass(s);
+    var inProgressCount = Model.Count(o => o.Status == RepairStatus.InProgress);
+    var waitingCount = Model.Count(o => o.Status == RepairStatus.WaitingParts);
+}
+
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-wrench me-2 text-warning"></i>Назначенные заказы</h1>
+        <div class="page-subtitle">Управляйте назначенными ремонтами, меняйте статусы и открывайте детали заказа в один клик.</div>
+    </div>
+    <span class="app-meta-chip"><i class="bi bi-clipboard-data"></i>@Model.Count заказов</span>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Всего назначено</div>
+        <div class="stat-value">@Model.Count</div>
+        <div class="stat-hint">Заказы, закреплённые за вами</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">В работе</div>
+        <div class="stat-value">@inProgressCount</div>
+        <div class="stat-hint">Активный этап ремонта</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Ожидают запчасти</div>
+        <div class="stat-value">@waitingCount</div>
+        <div class="stat-hint">Нуждаются в комплектующих</div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card surface-card">
+        <div class="empty-state-panel">
+            <i class="bi bi-inbox"></i>
+            <h3 class="section-title mb-2">Пока нет назначенных заказов</h3>
+            <p class="mb-0">Как только руководитель закрепит за вами заявку, она появится здесь.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card surface-card table-shell">
+        <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <div class="section-title">Рабочий список мастера</div>
+                <div class="text-muted small">Сортируйте внимание по обновлениям и открывайте карточку заказа для действий.</div>
+            </div>
+            <span class="app-meta-chip"><i class="bi bi-clock-history"></i>Обновляется в реальном времени после действий</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width:60px">#</th>
+                            <th>Клиент</th>
+                            <th>Устройство</th>
+                            <th>Статус</th>
+                            <th>Обновлён</th>
+                            <th style="width:100px"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="text-muted small">@order.Id</td>
+                                <td class="fw-semibold">@order.Client.User.FullName</td>
+                                <td>
+                                    <div>@order.DeviceModel</div>
+                                    <div class="text-muted small">S/N: @order.DeviceSerial</div>
+                                </td>
+                                <td>
+                                    <span class="badge @StatusClass(order.Status)">@StatusName(order.Status)</span>
+                                </td>
+                                <td class="text-muted small">@order.UpdatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <a asp-controller="Master" asp-action="Details" asp-route-id="@order.Id"
+                                       class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-folder2-open me-1"></i>Открыть
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

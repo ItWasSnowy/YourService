@@ -1,0 +1,78 @@
+@model LoginViewModel
+@{ ViewData["Title"] = "Вход в систему"; Layout = "_Layout"; }
+
+<div class="auth-layout">
+    <section class="auth-hero">
+        <div>
+            <span class="app-eyebrow text-white"><i class="bi bi-stars"></i> сервис нового уровня</span>
+            <h1>Вся сервисная работа в одном красивом рабочем пространстве.</h1>
+            <p>Вход для руководителя, мастеров и клиентов с быстрым переходом в их персональную рабочую зону.</p>
+
+            <div class="auth-highlights">
+                <div class="auth-highlight">
+                    <strong>Полноэкранный workflow</strong>
+                    <div>Канбан заказов, карточки ремонта и клиентская история в одном интерфейсе.</div>
+                </div>
+                <div class="auth-highlight">
+                    <strong>Роли без перегрузки</strong>
+                    <div>Каждый видит только нужные действия: клиент, мастер или руководитель.</div>
+                </div>
+                <div class="auth-highlight">
+                    <strong>Быстрый старт</strong>
+                    <div>Используйте тестовые учётные данные справа, чтобы мгновенно проверить систему.</div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="inline-value-list">
+                <span class="app-role-pill"><i class="bi bi-kanban"></i>Руководитель</span>
+                <span class="app-role-pill"><i class="bi bi-wrench-adjustable-circle"></i>Мастер</span>
+                <span class="app-role-pill"><i class="bi bi-person-badge"></i>Клиент</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-card">
+        <div class="auth-card-header">
+            <h2>Вход в систему</h2>
+            <p>Введите email и пароль, чтобы открыть свою рабочую панель.</p>
+        </div>
+
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="app-alert app-alert-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <input asp-for="Email" class="form-control" placeholder="example@mail.ru" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <input asp-for="Password" class="form-control" placeholder="••••••" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 mb-4">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Войти
+            </button>
+        </form>
+
+        <div class="aside-note mb-4">
+            <h3>Тестовые учётные данные</h3>
+            <div class="credentials-grid">
+                <div class="credentials-item"><strong>Руководитель</strong><span><code>manager@service.ru</code> / <code>manager123</code></span></div>
+                <div class="credentials-item"><strong>Мастер 1</strong><span><code>master1@service.ru</code> / <code>master123</code></span></div>
+                <div class="credentials-item"><strong>Мастер 2</strong><span><code>master2@service.ru</code> / <code>master123</code></span></div>
+                <div class="credentials-item"><strong>Клиент 1</strong><span><code>client1@mail.ru</code> / <code>client123</code></span></div>
+                <div class="credentials-item"><strong>Клиент 2</strong><span><code>client2@mail.ru</code> / <code>client123</code></span></div>
+            </div>
+        </div>
+
+        <div class="text-muted small">
+            Нет аккаунта?
+            <a asp-controller="Account" asp-action="Register" class="fw-semibold text-decoration-none">Зарегистрироваться</a>
+        </div>
+    </section>
+</div>
